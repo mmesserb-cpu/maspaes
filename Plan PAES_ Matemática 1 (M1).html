@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<title>Plan PAES: Matemática 1 (M1)</title>
+<meta name="claude:search" content="Planificador de estudio para la prueba PAES de Matemática 1 (M1) de Chile. Se hace un diagnóstico por eje (números, álgebra y funciones, geometría, probabilidad y estadística) y por habilidad, y la página arma un calendario de estudio, práctica y simulacros que prioriza los puntos débiles. Incluye resúmenes con fórmulas. Parecido a una agenda de estudio para la PSU o PAES de matemáticas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f4f6fb;--grid:#e3e8f3;--surface:#fff;--ink:#17213d;--mute:#5d6886;--line:#d5dcec;--estudio:#0f7f86;--practica:#b86e00;--repaso:#6c46c9;--ok:#2a8a4a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121829;--grid:#1a2237;--surface:#1b2440;--ink:#eef1fa;--mute:#9aa6c7;--line:#2d3960;--estudio:#4fd0d6;--practica:#f0b04a;--repaso:#a98bff;--ok:#6fd08c}}
+:root[data-theme="dark"]{--bg:#121829;--grid:#1a2237;--surface:#1b2440;--ink:#eef1fa;--mute:#9aa6c7;--line:#2d3960;--estudio:#4fd0d6;--practica:#f0b04a;--repaso:#a98bff;--ok:#6fd08c}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.05;margin:8px 0;font-weight:800;letter-spacing:-.02em}
+.lead{color:var(--mute);margin:0 0 20px;max-width:54ch}
+a{color:var(--estudio)}
+.panel{background:var(--surface);border:2px solid var(--ink);border-radius:6px;padding:16px;box-shadow:4px 4px 0 var(--ink);margin-bottom:24px}
+details.info{background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:20px}
+details.info summary{cursor:pointer;font-weight:600}
+details.info ul{margin:8px 0 0;padding-left:20px}
+label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
+input[type=date],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:4px;padding:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{margin:0;font-weight:400}
+.days input{position:absolute;opacity:0}
+.days span{display:inline-block;min-width:44px;text-align:center;padding:9px 8px;border:1.5px solid var(--line);border-radius:4px;cursor:pointer;background:var(--bg)}
+.days input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days input:focus-visible+span,button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--estudio);outline-offset:2px}
+.btn{font:inherit;font-weight:600;border:2px solid var(--ink);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:4px;cursor:pointer;margin-top:18px}
+.msg{color:#c0392b;margin:10px 0 0;min-height:1.2em;font-size:.9rem}
+h2{font-size:1.5rem;margin:0 0 4px}
+.bar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.small{color:var(--mute);font-size:.85rem}
+.week{margin:26px 0 8px;font-weight:800;font-size:1.05rem}
+.s{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1.5px solid var(--line);border-left-width:6px;border-radius:4px;padding:10px 12px;margin-bottom:8px}
+.s.estudio{border-left-color:var(--estudio)}.s.practica{border-left-color:var(--practica)}.s.repaso{border-left-color:var(--repaso)}.s.examen{border-left-color:var(--ink);background:var(--bg);border-style:dashed;border-left-style:solid}
+.s input{width:22px;height:22px;margin-top:3px;flex:none;accent-color:var(--ok)}
+.s.done .t{text-decoration:line-through;color:var(--mute)}
+.d{min-width:84px;font-weight:600;font-size:.9rem}
+.t b{display:block}
+.tag{font-size:.78rem;font-weight:600}
+.estudio .tag{color:var(--estudio)}.practica .tag{color:var(--practica)}.repaso .tag{color:var(--repaso)}
+.x{background:none;border:0;color:var(--mute);cursor:pointer;font:inherit;text-decoration:underline;padding:0}
+.empty{border:2px dashed var(--line);border-radius:6px;padding:24px;text-align:center;color:var(--mute)}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap}
+.tabs button{font:inherit;font-weight:600;padding:10px 14px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.q{background:var(--surface);border:1.5px solid var(--line);border-radius:6px;padding:14px;margin-bottom:14px}
+.q fieldset{border:0;padding:0;margin:0 0 14px}
+.q legend{font-weight:600;margin-bottom:6px;padding:0}
+.q label{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:1rem;margin:6px 0;cursor:pointer}
+.q label input{margin-top:5px;flex:none}
+</style>
+</head>
+<body>
+<main>
+<p class="small" style="margin:0 0 8px"><a href="index.html">← Volver al inicio</a></p>
+<h1>Plan PAES: Matemática 1 (M1)</h1>
+<p class="lead">Haz un diagnóstico breve, genera tu plan con prioridades y repasa los resúmenes. Todo se basa en el temario del DEMRE.</p>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-v="diag" aria-selected="true">1. Diagnóstico</button><button type="button" role="tab" data-v="plan" aria-selected="false">2. Plan</button><button type="button" role="tab" data-v="res" aria-selected="false">Resúmenes</button></div>
+
+<div id="v-plan"><details class="info">
+<summary>Qué evalúa la prueba</summary>
+<ul>
+<li>65 preguntas de selección múltiple con 4 opciones; 60 cuentan para el puntaje.</li>
+<li>Duración: 2 horas y 20 minutos.</li>
+<li>Habilidades: resolver problemas, modelar, representar y argumentar.</li>
+<li>Ejes: Números, Álgebra y funciones, Geometría, y Probabilidad y estadística, con contenidos de 7.º básico a 2.º medio.</li>
+</ul>
+<p class="small">Fuente: temario oficial de la PAES regular de Matemática 1 (M1), proceso de admisión 2027. Confirma fechas y novedades en <a href="https://demre.cl/paes" target="_blank" rel="noopener">demre.cl/paes</a>.</p>
+</details>
+
+<section class="panel" aria-label="Configura tu plan">
+<label for="apl">¿Cuándo rendirás?</label><select id="apl"><option value="2027-11-29">PAES regular 2027 (fin de año)*</option><option value="2027-06-14">PAES de invierno 2027 (solo egresados)*</option><option value="">Otra fecha</option></select>
+<div class="row">
+<div><label for="fec">Fecha de la prueba</label><input id="fec" type="date"></div>
+<div><label for="hor">Horas por sesión</label><input id="hor" type="number" min="0.5" max="6" step="0.5" value="1.5"></div>
+</div>
+<p class="small" id="fnote" style="margin:8px 0 0"></p><p class="small" style="margin:4px 0 0"><a href="https://demre.cl/paes" target="_blank" rel="noopener">Ver el calendario oficial en demre.cl</a></p><label>Días en que puedes estudiar</label>
+<div class="days" id="dias"></div>
+<button class="btn" id="gen" type="button">Armar plan</button>
+<p class="msg" id="msg" role="alert"></p>
+</section>
+
+<section id="plan" aria-live="polite"></section>
+</div>
+<div id="v-diag" hidden><h2>Diagnóstico inicial</h2><p class="small">12 preguntas, unos 25 minutos. Responde sin ayuda: el plan dará más tiempo a lo que más necesites reforzar.</p><div id="dq"></div><button class="btn" id="dsend" type="button">Ver mi resultado</button><p class="msg" id="dmsg" role="alert"></p><div id="dres"></div></div>
+<div id="v-res" hidden></div>
+<footer class="small" style="margin-top:40px;border-top:1.5px solid var(--line);padding-top:12px">* Fechas estimadas con el patrón de 2026; pueden cambiar. Antes de planificar, revisa siempre el calendario oficial en <a href="https://demre.cl/paes" target="_blank" rel="noopener">demre.cl/paes</a> y en <a href="https://acceso.mineduc.cl" target="_blank" rel="noopener">acceso.mineduc.cl</a>. Esta página no está conectada al DEMRE ni actualiza las fechas sola.</footer>
+</main>
+<script>
+var DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"],ST="plan-paes-m1-v1",S=null,done={},DG=null,DM=null;
+var B=[
+["Números: enteros, racionales y porcentaje","Practica operaciones y orden en enteros y racionales, y calcula porcentajes, descuentos y aumentos en problemas cotidianos."],
+["Números: potencias y raíces","Aplica las propiedades de las potencias con exponente racional y de las raíces enésimas, y resuelve problemas con ellas."],
+["Álgebra: expresiones algebraicas","Domina productos notables, factorización, desarrollo y operatoria con expresiones algebraicas."],
+["Álgebra: proporcionalidad","Distingue la proporción directa de la inversa en tablas, gráficos y problemas."],
+["Álgebra: ecuaciones, inecuaciones y sistemas","Resuelve ecuaciones e inecuaciones de primer grado y sistemas 2x2, y plantéalos desde situaciones reales."],
+["Funciones: lineal y afín","Relaciona fórmula, tabla y gráfico de la función lineal y afín; interpreta la pendiente y el intercepto."],
+["Funciones: cuadrática y ecuaciones de segundo grado","Resuelve ecuaciones de segundo grado y analiza la parábola: parámetros, vértice, ceros e intersecciones con los ejes."],
+["Geometría: Pitágoras, perímetros y áreas","Aplica el teorema de Pitágoras y calcula perímetros y áreas de triángulos, paralelogramos, trapecios y círculos."],
+["Geometría: cuerpos geométricos","Calcula el área de la superficie y el volumen de paralelepípedos, cubos y cilindros en problemas."],
+["Geometría: transformaciones y semejanza","Trabaja con puntos y vectores en el plano, rotación, traslación y reflexión, y con semejanza y escalas."],
+["Estadística: tablas, gráficos y medidas de posición","Interpreta tablas de frecuencia y gráficos, calcula el promedio, los cuartiles y los percentiles, y lee diagramas de cajón."],
+["Probabilidad: reglas aditiva y multiplicativa","Calcula probabilidades de eventos y aplica las reglas aditiva y multiplicativa."],
+["Resolver problemas: estrategias y verificación","Practica estrategias (esquema, tabla, ensayo y error, plantear una ecuación) y revisa si tu resultado tiene sentido en la situación."],
+["Modelar y representar","Traduce situaciones al lenguaje matemático, usa y ajusta modelos, y pasa de una representación a otra (tabla, gráfico, fórmula)."],
+["Argumentar: justificar y detectar errores","Evalúa si un procedimiento o una deducción es válido, encuentra el error en un desarrollo y reconoce cuándo una conclusión se sigue de los datos."]];
+var BK=["N","N","AF","AF","AF","AF","AF","GE","GE","GE","PE","PE","RP","MR","AR"],FK=["RP","MO","RE","AR"],EK=["N","AF","GE","PE"],
+EN={N:"Números",AF:"Álgebra y funciones",GE:"Geometría",PE:"Probabilidad y estadística"},FN={RP:"resolver problemas",MO:"modelar",RE:"representar",AR:"argumentar"};
+var DQ=[
+{t:"N",x:"Números",q:[
+{h:"RP",q:"Un pantalón cuesta $24.000 y tiene un 25% de descuento. ¿Cuánto se paga por él?",o:["$6.000","$18.000","$20.000","$23.975"],c:1},
+{h:"AR",q:"Sofía calcula 2³ · 2⁴ y obtiene 2¹². ¿Cuál es su error?",o:["Ninguno, porque 3 · 4 = 12.","Debió multiplicar las bases y obtener 4⁷.","Debió restar los exponentes y obtener 2¹.","Debió sumar los exponentes y obtener 2⁷."],c:3},
+{h:"RE",q:"¿Cuál de estos números está ubicado entre −1 y 0 en la recta numérica?",o:["−3/2","−1/4","1/4","−2"],c:1}]},
+{t:"AF",x:"Álgebra y funciones",q:[
+{h:"MO",q:"Un taxi cobra $600 de bajada de bandera más $150 por cada kilómetro. ¿Qué expresión modela el costo C de un viaje de x kilómetros?",o:["C = 600x + 150","C = 750x","C = 150x + 600","C = 600 + 150 + x"],c:2},
+{h:"RP",q:"Si 3x − 7 = 11, ¿cuál es el valor de x?",o:["6","4","18","−6"],c:0},
+{h:"RE",q:"La gráfica de la función f(x) = 2x − 3 corta al eje Y en el punto:",o:["(0, 2)","(0, 3)","(−3, 0)","(0, −3)"],c:3}]},
+{t:"GE",x:"Geometría",q:[
+{h:"RP",q:"Un triángulo rectángulo tiene catetos de 6 cm y 8 cm. ¿Cuánto mide su hipotenusa?",o:["14 cm","10 cm","12 cm","48 cm"],c:1},
+{h:"MO",q:"Un estanque cilíndrico tiene base de 2 m de radio y 3 m de altura. ¿Qué expresión permite calcular su volumen en m³?",o:["π · 2 · 3","π · 3² · 2","π · 2² · 3","2 · π · 2 · 3"],c:2},
+{h:"AR",q:"María afirma: «si duplico el lado de un cuadrado, su área también se duplica». ¿Es correcta su afirmación?",o:["Sí, porque el área es proporcional al lado.","Sí, porque el perímetro también se duplica.","No, porque el área se triplica.","No, porque el área se cuadruplica."],c:3}]},
+{t:"PE",x:"Probabilidad y estadística",q:[
+{h:"RE",q:"En un curso, 2 estudiantes tienen 1 mascota, 5 tienen 2 mascotas y 3 tienen 3 mascotas. ¿Qué porcentaje del curso tiene exactamente 2 mascotas?",o:["20%","30%","50%","25%"],c:2},
+{h:"MO",q:"Se lanza un dado común una vez. ¿Cuál es la probabilidad de obtener un número par o un 5?",o:["1/2","2/3","5/6","1/6"],c:1},
+{h:"AR",q:"Un conjunto de datos tiene promedio 10. Se agrega un nuevo dato igual a 10. ¿Qué pasa con el promedio?",o:["Aumenta.","Se mantiene en 10, porque el dato agregado es igual al promedio.","Disminuye.","No se puede saber."],c:1}]}];
+var RS=[
+["Números",["Porcentaje: p% de N es N · p/100. Con descuento d, el precio final es precio · (1 − d); con aumento a, precio · (1 + a).","Potencias: aᵐ · aⁿ = aᵐ⁺ⁿ; aᵐ / aⁿ = aᵐ⁻ⁿ; (aᵐ)ⁿ = aᵐⁿ; a⁻ⁿ = 1/aⁿ; a^(m/n) es la raíz enésima de aᵐ.","Raíces: √(a·b) = √a · √b. Descompón en factores primos para simplificar.","Racionales: para sumar o comparar fracciones, usa un denominador común. Cuida la regla de los signos."]],
+["Álgebra",["Productos notables: (a + b)² = a² + 2ab + b²; (a − b)² = a² − 2ab + b²; (a + b)(a − b) = a² − b².","Factorizar: busca factor común, diferencia de cuadrados o trinomios.","Proporción directa: y = k · x (el cociente es constante). Inversa: x · y = k (el producto es constante).","Ecuaciones: despeja la incógnita. En inecuaciones, si multiplicas o divides por un número negativo, cambia el sentido de la desigualdad.","Sistemas 2x2: sustitución, igualación o reducción."]],
+["Funciones",["Función lineal: f(x) = mx. Afín: f(x) = mx + n; m es la pendiente y n corta al eje Y.","Cuadrática: f(x) = ax² + bx + c. Si a > 0 abre hacia arriba; si a < 0, hacia abajo.","Vértice: x = −b / 2a. Ceros: x = (−b ± √(b² − 4ac)) / 2a. El discriminante b² − 4ac dice cuántos ceros reales hay.","Intersección con el eje Y: el punto (0, c)."]],
+["Geometría",["Pitágoras: a² + b² = c², con c la hipotenusa.","Áreas: triángulo = base · altura / 2; paralelogramo = base · altura; trapecio = (B + b) · h / 2; círculo = πr². Perímetro del círculo: 2πr.","Volumen: paralelepípedo = largo · ancho · alto; cilindro = πr²h. Superficie del cilindro: 2πr² + 2πrh.","Rotación, traslación y reflexión conservan la forma y el tamaño de la figura.","Semejanza con razón k: las longitudes se multiplican por k y las áreas por k²."]],
+["Probabilidad y estadística",["Frecuencia relativa = frecuencia absoluta / total de datos.","Promedio = suma de los datos / cantidad de datos.","Cuartiles: Q1, Q2 (la mediana) y Q3 dividen los datos ordenados en cuatro partes; el diagrama de cajón los muestra.","Probabilidad = casos favorables / casos posibles.","Regla aditiva: P(A o B) = P(A) + P(B) − P(A y B). Regla multiplicativa para eventos independientes: P(A y B) = P(A) · P(B)."]],
+["Las cuatro habilidades",["Resolver problemas: elige una estrategia, calcula y revisa si el resultado tiene sentido.","Modelar: usa, interpreta y ajusta una expresión matemática que describe una situación.","Representar: traduce entre lenguaje cotidiano y matemático, y entre tablas, gráficos, fórmulas y diagramas.","Argumentar: decide si un procedimiento o una deducción es válido y detecta errores."]],
+["Estrategias para la prueba",["Son 65 preguntas en 140 minutos: poco más de 2 minutos por pregunta.","Lee el enunciado completo y anota los datos antes de calcular.","Si una pregunta se complica, márcala y sigue; vuelve al final.","Comprueba tu resultado reemplazándolo en el enunciado.","Responde todas las preguntas."]]];
+function w(k){if(!DG)return .5;var a=DG[k];return 1-a.ok/a.n}
+function bw(i){var k=BK[i];return k=="MR"?Math.max(w("MO"),w("RE")):w(k)}
+function order(){if(!DG)return B.slice();return B.map(function(b,i){return{b:b,i:i,w:bw(i)}}).sort(function(x,y){return y.w-x.w||x.i-y.i}).map(function(x){return[x.b[0],x.b[1],x.w]})}
+function mkPick(it){var acc=it.map(function(){return 0});return function(){var tot=0,m=0;it.forEach(function(x,i){acc[i]+=x.w;tot+=x.w});acc.forEach(function(a,i){if(a>acc[m])m=i});acc[m]-=tot;return it[m].n}}
+function weak(){if(!DG)return"";var N={N:"Números",AF:"Álgebra y funciones",GE:"Geometría",PE:"Probabilidad y estadística",RP:"resolver problemas",MO:"modelar",RE:"representar",AR:"argumentar"},r=[];for(var k in N)if(w(k)>=.5)r.push(N[k]);return r.join(", ")}
+function show(v){["plan","diag","res"].forEach(function(k){document.getElementById("v-"+k).hidden=k!=v});[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.setAttribute("aria-selected",b.dataset.v==v)});window.scrollTo(0,0)}
+function renderDiag(){var h="";DQ.forEach(function(d,i){h+='<div class="q"><h3 style="margin:0 0 12px">'+esc(d.x)+'</h3>';d.q.forEach(function(q,j){h+='<fieldset><legend>'+esc(q.q)+'</legend>'+q.o.map(function(o,k){return'<label><input type="radio" name="q'+i+'_'+j+'" value="'+k+'"><span>'+esc(o)+'</span></label>'}).join("")+'</fieldset>'});h+="</div>"});document.getElementById("dq").innerHTML=h}
+function renderRes(){var h="<h2>Resúmenes generales</h2>";RS.forEach(function(r,i){h+='<details class="info"'+(i==0?" open":"")+'><summary>'+r[0]+'</summary><ul>'+r[1].map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></details>'});document.getElementById("v-res").innerHTML=h}
+function showDiag(miss){var N=[["N","Números"],["AF","Álgebra y funciones"],["GE","Geometría"],["PE","Probabilidad y estadística"],["RP","Resolver problemas"],["MO","Modelar"],["RE","Representar"],["AR","Argumentar"]],wk=weak(),h='<h2>Tu resultado</h2>';
+ N.forEach(function(n){var a=DG[n[0]],p=Math.round(a.ok*100/a.n);h+='<div style="margin:10px 0"><div style="display:flex;justify-content:space-between"><b>'+n[1]+'</b><span>'+a.ok+" de "+a.n+'</span></div><div class="bar"><i style="width:'+p+'%"></i></div></div>'});
+ h+='<p class="small">Son pocas preguntas: es una orientación inicial, no un puntaje. '+(wk?'El plan dará más tiempo a: '+wk+'.':'Te fue bien en todo; el plan repartirá el tiempo parejo.')+' Puedes repetir el diagnóstico cuando quieras.</p>';
+ if(miss&&miss.length){h+='<h3>Para revisar</h3>';miss.forEach(function(q){h+='<p class="small"><b>'+esc(q.q)+'</b><br>Respuesta correcta: '+esc(q.o[q.c])+'</p>'})}
+ h+='<button class="btn" type="button" id="togo">Ir a mi plan</button>';document.getElementById("dres").innerHTML=h}
+document.getElementById("dsend").onclick=function(){var r={N:{ok:0,n:0},AF:{ok:0,n:0},GE:{ok:0,n:0},PE:{ok:0,n:0},RP:{ok:0,n:0},MO:{ok:0,n:0},RE:{ok:0,n:0},AR:{ok:0,n:0}},miss=[],un=0,m=document.getElementById("dmsg");
+ DQ.forEach(function(d,i){d.q.forEach(function(q,j){var c=document.querySelector('input[name="q'+i+'_'+j+'"]:checked');if(!c){un++;return}var ok=+c.value==q.c;[q.h,d.t].forEach(function(k){r[k].n++;if(ok)r[k].ok++});if(!ok)miss.push(q)})});
+ if(un){m.textContent="Te faltan "+un+" preguntas por responder.";return}
+ m.textContent="";DG=r;DM=miss;done={};save();showDiag(DM);render();document.getElementById("dres").scrollIntoView({behavior:"smooth"})};
+document.addEventListener("click",function(e){var t=e.target;if(t.id=="togo")show("plan");if(t.closest&&t.closest(".tabs")&&t.dataset.v)show(t.dataset.v)});
+
+function load(){try{var r=localStorage.getItem(ST);if(r){var o=JSON.parse(r);S=o.S||null;done=o.done||{};DG=o.DG||null;DM=o.DM||null}}catch(e){}}
+function save(){var d={S:S,done:done,DG:DG,DM:DM};try{localStorage.setItem(ST,JSON.stringify(d))}catch(e){}if(window.PAES_SYNC)PAES_SYNC.save("m1",d);}
+function pd(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2])}
+function fs(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function fmt(s){var d=pd(s);return DN[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+
+var dd=document.getElementById("dias");
+[1,2,3,4,5,6,0].forEach(function(n){var l=document.createElement("label");l.innerHTML='<input type="checkbox" value="'+n+'"'+(n>=1&&n<=5?" checked":"")+'><span>'+DN[n]+'</span>';dd.appendChild(l)});
+var today=fs(new Date());document.getElementById("fec").min=today;
+
+function build(p){
+ var start=p.inicio?pd(p.inicio):new Date();start.setHours(0,0,0,0);
+ var days=[],d=new Date(start.getTime()),end=pd(p.fecha),out=[];
+ while(d<end){if(p.dias.indexOf(d.getDay())>-1)days.push(fs(d));d.setDate(d.getDate()+1)}
+ var n=days.length,es=Math.min(n,Math.max(1,Math.round(n*.4))),pc=0,sims={},ord=order(),pF=mkPick(FK.map(function(k){return{n:k,w:.3+w(k)}})),pT=mkPick(EK.map(function(k){return{n:k,w:.3+w(k)}}));
+ if(n>=8){sims[Math.floor(n*.7)]=1;sims[n-2]=1}else if(n>=5){sims[n-2]=1}
+ if(n>=30)for(var q=es+8;q<n-2;q+=14)sims[q]=1;
+ for(var i=0;i<n;i++){
+  var s={f:days[i],h:p.horas,id:"s"+i};
+  if(i<es){var cyc=es>B.length,a=cyc?i%B.length:Math.floor(i*B.length/es),b=cyc?a+1:Math.floor((i+1)*B.length/es);if(b<=a)b=a+1;
+   var bl=ord.slice(a,b);s.pri=!!(DG&&bl.some(function(x){return x[2]>=.5}));s.k="estudio";s.t=(cyc&&i>=B.length?"Profundizar: ":"Estudiar: ")+bl.map(function(x){return x[0]}).join("; ");
+   s.d=(cyc&&i>=B.length?"Repasa el resumen de este tema y practica con problemas nuevos. Anota los errores que se repiten.":bl.map(function(x){return x[1]}).join(" "))+" Cierra con 3 problemas de práctica."}
+  else if(n>=3&&i==n-1){s.k="repaso";s.t="Repaso liviano y descanso";s.d="Revisa tu registro de errores y las habilidades que más fallaste. Descansa y deja listo lo que necesitas para la prueba."}
+  else if(sims[i]){s.k="practica";s.h=Math.max(p.horas,2.5);s.t="Simulacro completo";s.d="65 preguntas en 2 h 20 min, de corrido y sin apuntes. Después, clasifica cada error: ¿fue de cálculo, de planteamiento o de comprensión?"}
+  else{var ej=pT(),f=pF();s.k="practica";
+   s.t="Práctica: "+EN[ej]+" (foco: "+FN[f]+")";
+   s.d="Resuelve unos 10 problemas de este eje en unos 20 minutos, el ritmo de la prueba. Revisa cada error: ¿fue de cálculo, de planteamiento o de comprensión?"}
+  out.push(s)}
+ out.push({f:p.fecha,k:"examen",t:"Día de la PAES de Matemática 1 (M1)",d:"Confirma horario y local en demre.cl y lleva tu documento de identidad.",h:0,id:"ex"});
+ return out}
+
+function render(){
+ var box=document.getElementById("plan");
+ if(!S){box.innerHTML='<div class="empty">Aún no tienes un plan. Elige la fecha de la prueba y toca “Armar plan”.</div>';return}
+ var ss=build(S),tot=ss.length-1,dn=ss.filter(function(s){return s.k!="examen"&&done[s.id]}).length,
+ pct=tot?Math.round(dn*100/tot):0,left=Math.max(0,Math.round((pd(S.fecha)-pd(today))/864e5)),h="";
+ h+='<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap"><h2>Tu plan</h2><button class="x" id="del" type="button">Borrar plan</button></div>'
+  +'<div class="small">Prueba: '+fmt(S.fecha)+"/"+pd(S.fecha).getFullYear()+" · faltan "+left+" días · "+tot+" sesiones</div>"+(S.est?'<div class="small" style="color:var(--practica)">Fecha estimada: confirma la oficial en demre.cl y cámbiala en el formulario de arriba.</div>':"")
+  +(DG?(weak()?'<div class="small">Plan ajustado a tu diagnóstico: más tiempo en '+weak()+'.</div>':'<div class="small">Plan con reparto parejo, según tu diagnóstico.</div>'):'<div class="small">Haz el diagnóstico para que el plan priorice tus puntos débiles.</div>')+'<div class="bar" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div><div class="small">'+dn+" de "+tot+" sesiones hechas ("+pct+"%)</div>";
+ if(tot<3)h+='<p class="msg">Hay muy pocos días de estudio antes de la prueba. Agrega más días a la semana o revisa la fecha.</p>';
+ var wk="",lastY=null;
+ ss.forEach(function(s){
+  var w=fs(monday(pd(s.f)));
+  if(w!=wk){wk=w;var m=pd(w),yr=m.getFullYear();h+='<div class="week">Semana del '+m.getDate()+"/"+(m.getMonth()+1)+(lastY!==null&&yr!==lastY?"/"+yr:"")+"</div>";lastY=yr}
+  var on=!!done[s.id],lab={estudio:"Estudio",practica:"Práctica",repaso:"Repaso",examen:"Día de la prueba"}[s.k];
+  h+='<div class="s '+s.k+(on?" done":"")+'">'+(s.k=="examen"?'<span style="width:22px;flex:none"></span>':'<input type="checkbox" data-id="'+s.id+'" aria-label="Marcar sesión como hecha"'+(on?" checked":"")+">")
+   +'<div class="d">'+fmt(s.f)+'</div><div class="t"><span class="tag">'+lab+(s.pri?" · prioridad":"")+(s.h?" · "+s.h+" h":"")+"</span><b>"+esc(s.t)+'</b><span class="small">'+esc(s.d)+"</span></div></div>"});
+ box.innerHTML=h}
+
+document.getElementById("gen").onclick=function(){
+ var m=document.getElementById("msg"),f=document.getElementById("fec").value,
+ rawHr=parseFloat(document.getElementById("hor").value),
+ dias=[].slice.call(dd.querySelectorAll("input:checked")).map(function(i){return +i.value});
+ if(!f||f<=today){m.textContent="Elige una fecha de prueba posterior a hoy.";return}
+ if(isNaN(rawHr)||rawHr<0.5||rawHr>6){m.textContent="Ingresa entre 0,5 y 6 horas por sesión.";return}
+ if(!dias.length){m.textContent="Elige al menos un día de estudio.";return}
+ m.textContent="";S={fecha:f,inicio:today,horas:Math.round(rawHr*2)/2,dias:dias,est:!!EST[f]};done={};save();render();
+ document.getElementById("plan").scrollIntoView({behavior:"smooth"})};
+
+document.getElementById("plan").addEventListener("click",function(ev){
+ var t=ev.target;
+ if(t.dataset&&t.dataset.id){if(t.checked)done[t.dataset.id]=1;else delete done[t.dataset.id];save();render()}
+ if(t.id=="del"){S=null;done={};save();render()}});
+var EST={"2027-11-29":1,"2027-06-14":1};
+function syncF(){var f=document.getElementById("fec").value,n=document.getElementById("fnote");document.getElementById("apl").value=EST[f]?f:"";n.textContent=EST[f]?"Fecha estimada con el patrón de 2026: el calendario oficial de la próxima admisión aún no estaba publicado al armar esta página. Cámbiala cuando el DEMRE la confirme en demre.cl.":(f?"Fecha personalizada. Confirma la oficial en demre.cl.":"")}
+document.getElementById("apl").onchange=function(){if(this.value)document.getElementById("fec").value=this.value;syncF()};document.getElementById("fec").onchange=syncF;
+load();renderDiag();renderRes();render();if(DG)showDiag(DM);show(DG?"plan":"diag");document.getElementById("fec").value=S?S.fecha:"2027-11-29";syncF();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+window.PAES_TEST="m1";
+window.PAES_GET_LOCAL=function(){return{S:S,done:done,DG:DG,DM:DM}};
+</script>
+<script src="paes-auth.js"></script>
+<script>
+if(window.PAES_SYNC){PAES_SYNC.onLoad(function(d){
+  S=d.S||null;done=d.done||{};DG=d.DG||null;DM=d.DM||null;
+  try{localStorage.setItem(ST,JSON.stringify({S:S,done:done,DG:DG,DM:DM}))}catch(e){}
+  if(S)document.getElementById("fec").value=S.fecha;
+  if(S&&S.mod&&document.getElementById("mod"))document.getElementById("mod").value=S.mod;
+  syncF();render();
+  if(DG){showDiag(DM);show("plan")}else{show("diag")}
+});}
+</script>
+</body>
+</html>
