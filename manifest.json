@@ -1,0 +1,11 @@
+{
+  "name": "Plan PAES — Tu ruta de estudio personalizada",
+  "short_name": "Plan PAES",
+  "description": "Planificador de estudio, diagnóstico y banco de práctica para las 5 pruebas PAES de Chile.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#17213d",
+  "lang": "es-CL"
+}

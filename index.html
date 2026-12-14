@@ -5,6 +5,8 @@
 <title>Plan PAES — Tu ruta de estudio personalizada</title>
 <meta name="description" content="Planificador de estudio personalizado para las 5 pruebas PAES de Chile (Competencia Lectora, Matemática 1, Matemática 2, Historia y Ciencias Sociales, y Ciencias). Diagnóstico inicial, calendario adaptado a tus puntos débiles y resúmenes basados en el temario oficial del DEMRE.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17213d">
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
 :root{
@@ -129,8 +131,10 @@ h2{font-size:1.65rem;line-height:1.15;margin:0 0 8px;font-weight:800;letter-spac
 .card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .card h3{margin:0 0 6px;font-size:1.22rem;line-height:1.2}
 .card p{margin:0 0 14px;color:var(--mute);font-size:.92rem}
+.card-status{font-size:.8rem;font-weight:600;color:var(--estudio);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px}
+.card-status.empty{color:var(--mute);font-weight:400}
 .meta{font-size:.82rem;color:var(--mute);border-top:1.5px solid var(--line);padding-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:600}
-.go{color:var(--estudio);font-weight:800}
+.go{color:var(--estudio);font-weight:800;white-space:nowrap}
 
 .note-box{
   background:var(--surface);
@@ -302,5 +306,44 @@ footer{margin-top:44px;border-top:1.5px solid var(--line);padding-top:14px}
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="paes-auth.js"></script>
+<script>
+(function(){
+  var map = {
+    "lectora.html": "cl",
+    "matematica-1.html": "m1",
+    "matematica-2.html": "m2",
+    "historia.html": "his",
+    "ciencias.html": "cie"
+  };
+  document.querySelectorAll(".cards .card").forEach(function(card){
+    var id = map[card.getAttribute("href")];
+    if(!id) return;
+    var parts = [];
+    try{
+      var raw = localStorage.getItem("plan-paes-" + id + "-v1");
+      if(raw){
+        var d = JSON.parse(raw);
+        if(d.DG) parts.push("Diagnóstico listo");
+        if(d.S){
+          var dn = d.done ? Object.keys(d.done).length : 0;
+          parts.push("Plan activo (" + dn + (dn === 1 ? " sesión)" : " sesiones)"));
+        }
+      }
+      var praw = localStorage.getItem("plan-paes-prac-" + id);
+      if(praw){
+        var p = JSON.parse(praw);
+        if(p && p.total){
+          parts.push("Práctica: " + p.ok + "/" + p.total + " (" + Math.round(p.ok * 100 / p.total) + "%)");
+        }
+      }
+    }catch(e){}
+    var st = document.createElement("div");
+    st.className = "card-status" + (parts.length ? "" : " empty");
+    st.textContent = parts.length ? parts.join(" · ") : "Sin iniciar en este dispositivo";
+    var meta = card.querySelector(".meta");
+    if(meta) card.insertBefore(st, meta);
+  });
+})();
+</script>
 </body>
 </html>

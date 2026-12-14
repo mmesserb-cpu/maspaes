@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Plan PAES: Matemática 1 (M1)</title>
-<meta name="claude:search" content="Planificador de estudio para la prueba PAES de Matemática 1 (M1) de Chile. Se hace un diagnóstico por eje (números, álgebra y funciones, geometría, probabilidad y estadística) y por habilidad, y la página arma un calendario de estudio, práctica y simulacros que prioriza los puntos débiles. Incluye resúmenes con fórmulas. Parecido a una agenda de estudio para la PSU o PAES de matemáticas.">
+<meta name="description" content="Planificador de estudio para la prueba PAES de Matemática 1 (M1) de Chile. Se hace un diagnóstico por eje (números, álgebra y funciones, geometría, probabilidad y estadística) y por habilidad, y la página arma un calendario de estudio, práctica y simulacros que prioriza los puntos débiles. Incluye resúmenes con fórmulas. Parecido a una agenda de estudio para la PSU o PAES de matemáticas.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap">
 <style>
@@ -25,6 +25,8 @@ details.info ul{margin:8px 0 0;padding-left:20px}
 label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
 input[type=date],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:4px;padding:10px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:560px){.row{grid-template-columns:1fr}}
+.s label{display:flex;gap:12px;align-items:flex-start;margin:0;font-weight:400;width:100%;cursor:pointer}
 .days{display:flex;flex-wrap:wrap;gap:6px}
 .days label{margin:0;font-weight:400}
 .days input{position:absolute;opacity:0}
@@ -146,7 +148,7 @@ function bw(i){var k=BK[i];return k=="MR"?Math.max(w("MO"),w("RE")):w(k)}
 function order(){if(!DG)return B.slice();return B.map(function(b,i){return{b:b,i:i,w:bw(i)}}).sort(function(x,y){return y.w-x.w||x.i-y.i}).map(function(x){return[x.b[0],x.b[1],x.w]})}
 function mkPick(it){var acc=it.map(function(){return 0});return function(){var tot=0,m=0;it.forEach(function(x,i){acc[i]+=x.w;tot+=x.w});acc.forEach(function(a,i){if(a>acc[m])m=i});acc[m]-=tot;return it[m].n}}
 function weak(){if(!DG)return"";var N={N:"Números",AF:"Álgebra y funciones",GE:"Geometría",PE:"Probabilidad y estadística",RP:"resolver problemas",MO:"modelar",RE:"representar",AR:"argumentar"},r=[];for(var k in N)if(w(k)>=.5)r.push(N[k]);return r.join(", ")}
-function show(v){["plan","diag","res"].forEach(function(k){document.getElementById("v-"+k).hidden=k!=v});[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.setAttribute("aria-selected",b.dataset.v==v)});window.scrollTo(0,0)}
+function show(v){["plan","diag","res"].forEach(function(k){document.getElementById("v-"+k).hidden=k!=v});[].forEach.call(document.querySelectorAll(".tabs button"),function(b){b.setAttribute("aria-selected",b.dataset.v==v)});if(location.hash!=="#"+v&&history.replaceState)history.replaceState(null,"","#"+v);window.scrollTo(0,0)}
 function renderDiag(){var h="";DQ.forEach(function(d,i){h+='<div class="q"><h3 style="margin:0 0 12px">'+esc(d.x)+'</h3>';d.q.forEach(function(q,j){h+='<fieldset><legend>'+esc(q.q)+'</legend>'+q.o.map(function(o,k){return'<label><input type="radio" name="q'+i+'_'+j+'" value="'+k+'"><span>'+esc(o)+'</span></label>'}).join("")+'</fieldset>'});h+="</div>"});document.getElementById("dq").innerHTML=h}
 function renderRes(){var h="<h2>Resúmenes generales</h2>";RS.forEach(function(r,i){h+='<details class="info"'+(i==0?" open":"")+'><summary>'+r[0]+'</summary><ul>'+r[1].map(function(x){return"<li>"+esc(x)+"</li>"}).join("")+'</ul></details>'});document.getElementById("v-res").innerHTML=h}
 function showDiag(miss){var N=[["N","Números"],["AF","Álgebra y funciones"],["GE","Geometría"],["PE","Probabilidad y estadística"],["RP","Resolver problemas"],["MO","Modelar"],["RE","Representar"],["AR","Argumentar"]],wk=weak(),h='<h2>Tu resultado</h2>';
@@ -157,6 +159,7 @@ function showDiag(miss){var N=[["N","Números"],["AF","Álgebra y funciones"],["
 document.getElementById("dsend").onclick=function(){var r={N:{ok:0,n:0},AF:{ok:0,n:0},GE:{ok:0,n:0},PE:{ok:0,n:0},RP:{ok:0,n:0},MO:{ok:0,n:0},RE:{ok:0,n:0},AR:{ok:0,n:0}},miss=[],un=0,m=document.getElementById("dmsg");
  DQ.forEach(function(d,i){d.q.forEach(function(q,j){var c=document.querySelector('input[name="q'+i+'_'+j+'"]:checked');if(!c){un++;return}var ok=+c.value==q.c;[q.h,d.t].forEach(function(k){r[k].n++;if(ok)r[k].ok++});if(!ok)miss.push(q)})});
  if(un){m.textContent="Te faltan "+un+" preguntas por responder.";return}
+ if(Object.keys(done).length&&!confirm("Ya tienes sesiones marcadas como hechas en tu plan. ¿Deseas actualizar el diagnóstico y reiniciar las marcas del plan?"))return;
  m.textContent="";DG=r;DM=miss;done={};save();showDiag(DM);render();document.getElementById("dres").scrollIntoView({behavior:"smooth"})};
 document.addEventListener("click",function(e){var t=e.target;if(t.id=="togo")show("plan");if(t.closest&&t.closest(".tabs")&&t.dataset.v)show(t.dataset.v)});
 
@@ -207,8 +210,7 @@ function render(){
   var w=fs(monday(pd(s.f)));
   if(w!=wk){wk=w;var m=pd(w),yr=m.getFullYear();h+='<div class="week">Semana del '+m.getDate()+"/"+(m.getMonth()+1)+(lastY!==null&&yr!==lastY?"/"+yr:"")+"</div>";lastY=yr}
   var on=!!done[s.id],lab={estudio:"Estudio",practica:"Práctica",repaso:"Repaso",examen:"Día de la prueba"}[s.k];
-  h+='<div class="s '+s.k+(on?" done":"")+'">'+(s.k=="examen"?'<span style="width:22px;flex:none"></span>':'<input type="checkbox" data-id="'+s.id+'" aria-label="Marcar sesión como hecha"'+(on?" checked":"")+">")
-   +'<div class="d">'+fmt(s.f)+'</div><div class="t"><span class="tag">'+lab+(s.pri?" · prioridad":"")+(s.h?" · "+s.h+" h":"")+"</span><b>"+esc(s.t)+'</b><span class="small">'+esc(s.d)+"</span></div></div>"});
+  h+='<div class="s '+s.k+(on?" done":"")+'">'+(s.k=="examen"?'<span style="width:22px;flex:none"></span><div class="d">'+fmt(s.f)+'</div><div class="t"><span class="tag">'+lab+'</span><b>'+esc(s.t)+'</b><span class="small">'+esc(s.d)+"</span></div>":'<label><input type="checkbox" data-id="'+s.id+'" aria-label="Marcar sesión como hecha"'+(on?" checked":"")+'><div class="d">'+fmt(s.f)+'</div><div class="t"><span class="tag">'+lab+(s.pri?" · prioridad":"")+(s.h?" · "+s.h+" h":"")+"</span><b>"+esc(s.t)+'</b><span class="small">'+esc(s.d)+"</span></div></label>")+'</div>'});
  box.innerHTML=h}
 
 document.getElementById("gen").onclick=function(){
@@ -224,11 +226,11 @@ document.getElementById("gen").onclick=function(){
 document.getElementById("plan").addEventListener("click",function(ev){
  var t=ev.target;
  if(t.dataset&&t.dataset.id){if(t.checked)done[t.dataset.id]=1;else delete done[t.dataset.id];save();render()}
- if(t.id=="del"){S=null;done={};save();render()}});
+ if(t.id=="del"){if(!confirm("¿Seguro que deseas borrar tu plan actual?"))return;S=null;done={};save();render()}});
 var EST={"2027-11-29":1,"2027-06-14":1};
 function syncF(){var f=document.getElementById("fec").value,n=document.getElementById("fnote");document.getElementById("apl").value=EST[f]?f:"";n.textContent=EST[f]?"Fecha estimada con el patrón de 2026: el calendario oficial de la próxima admisión aún no estaba publicado al armar esta página. Cámbiala cuando el DEMRE la confirme en demre.cl.":(f?"Fecha personalizada. Confirma la oficial en demre.cl.":"")}
 document.getElementById("apl").onchange=function(){if(this.value)document.getElementById("fec").value=this.value;syncF()};document.getElementById("fec").onchange=syncF;
-load();renderDiag();renderRes();render();if(DG)showDiag(DM);show(DG?"plan":"diag");document.getElementById("fec").value=S?S.fecha:"2027-11-29";syncF();
+load();renderDiag();renderRes();render();if(DG)showDiag(DM);var hv=(location.hash||"").replace("#","");show(["plan","diag","res"].indexOf(hv)>-1?hv:(DG?"plan":"diag"));document.getElementById("fec").value=S?S.fecha:"2027-11-29";syncF();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>

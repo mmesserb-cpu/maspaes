@@ -11,6 +11,9 @@
   var currentUser = null;
   var currentProfile = null;
   var loadHandlers = [];
+  var pracLoadHandlers = [];
+  var lastFocused = null;
+  var onModalKey = null;
 
   function esc(s){
     return String(s).replace(/[&<>"]/g,function(c){
@@ -62,19 +65,54 @@
     return bar;
   }
 
+  var THEME_KEY = "paes-theme";
+
+  function isDarkNow(){
+    var t = document.documentElement.getAttribute("data-theme");
+    if(t === "dark") return true;
+    if(t === "light") return false;
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+
+  function applySavedTheme(){
+    try{
+      var saved = localStorage.getItem(THEME_KEY);
+      if(saved === "dark" || saved === "light"){
+        document.documentElement.setAttribute("data-theme", saved);
+      }
+    }catch(e){}
+  }
+
+  function toggleTheme(){
+    var next = isDarkNow() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try{ localStorage.setItem(THEME_KEY, next); }catch(e){}
+    renderBar();
+  }
+
+  function themeBtnHtml(){
+    var dark = isDarkNow();
+    return '<button type="button" class="paes-btn-sm sec" id="paes-theme-btn" aria-label="Cambiar tema visual">'+(dark ? "☀ Claro" : "🌙 Oscuro")+'</button>';
+  }
+
+  applySavedTheme();
+
   function renderBar(){
     var bar = getHost();
     if(!sb){
-      bar.innerHTML = '<div class="paes-bar-info"><span class="small">Modo local (sin conexión a la nube).</span></div><div class="paes-bar-actions"><a class="paes-btn-sm sec" href="privacidad.html">Privacidad</a></div>';
+      bar.innerHTML = '<div class="paes-bar-info"><span class="small">Modo local (sin conexión a la nube).</span></div><div class="paes-bar-actions">'+themeBtnHtml()+'<a class="paes-btn-sm sec" href="privacidad.html">Privacidad</a></div>';
+      document.getElementById("paes-theme-btn").onclick = toggleTheme;
       return;
     }
     if(currentUser){
       bar.innerHTML =
         '<div class="paes-bar-info"><span>Conectado: <b>'+esc(currentUser.email)+'</b></span><span class="small">· Progreso sincronizado</span></div>'+
         '<div class="paes-bar-actions">'+
+          themeBtnHtml()+
           '<button type="button" class="paes-btn-sm sec" id="paes-prefs-btn">Mis datos y correos</button>'+
           '<button type="button" class="paes-btn-sm sec" id="paes-logout-btn">Cerrar sesión</button>'+
         '</div>';
+      document.getElementById("paes-theme-btn").onclick = toggleTheme;
       document.getElementById("paes-prefs-btn").onclick = openPrefsModal;
       document.getElementById("paes-logout-btn").onclick = async function(){
         await sb.auth.signOut();
@@ -86,9 +124,11 @@
       bar.innerHTML =
         '<div class="paes-bar-info"><span>Guarda tu avance en la nube con tu correo</span></div>'+
         '<div class="paes-bar-actions">'+
+          themeBtnHtml()+
           '<a class="paes-btn-sm sec" href="privacidad.html">Términos y Privacidad</a>'+
           '<button type="button" class="paes-btn-sm" id="paes-login-btn">Iniciar sesión / Crear cuenta</button>'+
         '</div>';
+      document.getElementById("paes-theme-btn").onclick = toggleTheme;
       document.getElementById("paes-login-btn").onclick = openAuthModal;
     }
   }
@@ -96,9 +136,29 @@
   function closeModal(){
     var m = document.getElementById("paes-modal-back");
     if(m) m.remove();
+    if(onModalKey){
+      document.removeEventListener("keydown", onModalKey);
+      onModalKey = null;
+    }
+    if(lastFocused && typeof lastFocused.focus === "function"){
+      lastFocused.focus();
+      lastFocused = null;
+    }
+  }
+
+  function bindModalClose(back, initialFocusEl){
+    onModalKey = function(e){
+      if(e.key === "Escape") closeModal();
+    };
+    document.addEventListener("keydown", onModalKey);
+    back.onclick = function(e){ if(e.target === back) closeModal(); };
+    if(initialFocusEl && typeof initialFocusEl.focus === "function"){
+      setTimeout(function(){ initialFocusEl.focus(); }, 0);
+    }
   }
 
   function openAuthModal(){
+    lastFocused = document.activeElement;
     closeModal();
     var mode = "signup";
     var back = document.createElement("div");
@@ -128,7 +188,7 @@
       '</div>';
     document.body.appendChild(back);
 
-    back.onclick = function(e){ if(e.target === back) closeModal(); };
+    bindModalClose(back, document.getElementById("paes-email"));
     document.getElementById("paes-close-btn").onclick = closeModal;
 
     var tabBtns = back.querySelectorAll(".paes-tabs button");
@@ -184,6 +244,7 @@
   }
 
   async function openPrefsModal(){
+    lastFocused = document.activeElement;
     closeModal();
     if(!currentProfile && currentUser){
       var q = await sb.from("perfiles_paes").select("*").eq("id", currentUser.id).maybeSingle();
@@ -209,7 +270,7 @@
         '</div>'+
       '</div>';
     document.body.appendChild(back);
-    back.onclick = function(e){ if(e.target === back) closeModal(); };
+    bindModalClose(back, document.getElementById("paes-pref-mail"));
     document.getElementById("paes-p-close").onclick = closeModal;
 
     document.getElementById("paes-p-save").onclick = async function(){
@@ -292,26 +353,56 @@
     }
   }
 
+  function getLocalPrac(testId){
+    try{
+      var r = localStorage.getItem("plan-paes-prac-" + testId);
+      return r ? JSON.parse(r) : null;
+    }catch(e){ return null; }
+  }
+
   async function syncTestOnAuth(){
     var testId = window.PAES_TEST;
     if(!testId || !currentUser || !sb) return;
     var res = await sb.from("progreso_paes").select("datos").eq("user_id", currentUser.id).eq("prueba", testId).maybeSingle();
     if(res.data && res.data.datos && Object.keys(res.data.datos).length){
       loadHandlers.forEach(function(fn){ fn(res.data.datos); });
-    } else if(window.PAES_GET_LOCAL){
-      var localData = window.PAES_GET_LOCAL();
-      if(localData && (localData.S || localData.DG)){
-        await saveProgress(testId, localData);
+      if(res.data.datos.prac){
+        pracLoadHandlers.forEach(function(fn){ fn(res.data.datos.prac); });
+      }
+    } else {
+      var localData = window.PAES_GET_LOCAL ? window.PAES_GET_LOCAL() : {};
+      var localPrac = getLocalPrac(testId);
+      if((localData && (localData.S || localData.DG)) || (localPrac && localPrac.total)){
+        var payload = Object.assign({}, localData || {});
+        if(localPrac) payload.prac = localPrac;
+        await saveProgress(testId, payload);
       }
     }
   }
 
   async function saveProgress(testId, datos){
     if(!sb || !currentUser || !testId) return;
+    var payload = Object.assign({}, datos || {});
+    if(!payload.prac){
+      var localPrac = getLocalPrac(testId);
+      if(localPrac) payload.prac = localPrac;
+    }
     await sb.from("progreso_paes").upsert({
       user_id: currentUser.id,
       prueba: testId,
-      datos: datos,
+      datos: payload,
+      updated_at: new Date().toISOString()
+    });
+  }
+
+  async function savePrac(testId, pracStats){
+    if(!sb || !currentUser || !testId) return;
+    var localData = window.PAES_GET_LOCAL ? window.PAES_GET_LOCAL() : {};
+    var payload = Object.assign({}, localData || {}, { prac: pracStats });
+    await sb.from("progreso_paes").upsert({
+      user_id: currentUser.id,
+      prueba: testId,
+      datos: payload,
       updated_at: new Date().toISOString()
     });
   }
@@ -340,8 +431,16 @@
 
   window.PAES_SYNC = {
     save: saveProgress,
-    onLoad: function(fn){ loadHandlers.push(fn); }
+    savePrac: savePrac,
+    onLoad: function(fn){ loadHandlers.push(fn); },
+    onLoadPrac: function(fn){ pracLoadHandlers.push(fn); }
   };
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("./sw.js").catch(function(){});
+    });
+  }
 
   if(document.readyState === "loading"){
     document.addEventListener("DOMContentLoaded", init);

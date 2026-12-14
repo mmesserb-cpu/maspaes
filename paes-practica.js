@@ -32,12 +32,21 @@
   function loadStats(){
     try{
       var r = localStorage.getItem(PRAC_KEY);
-      return r ? JSON.parse(r) : { total:0, ok:0, ejes:{} };
-    }catch(e){ return { total:0, ok:0, ejes:{} }; }
+      var parsed = r ? JSON.parse(r) : null;
+      if(parsed){
+        parsed.ejes = parsed.ejes || {};
+        parsed.wrong = parsed.wrong || {};
+        return parsed;
+      }
+      return { total:0, ok:0, ejes:{}, wrong:{} };
+    }catch(e){ return { total:0, ok:0, ejes:{}, wrong:{} }; }
   }
 
   function saveStats(){
     try{ localStorage.setItem(PRAC_KEY, JSON.stringify(stats)); }catch(e){}
+    if(window.PAES_SYNC && window.PAES_SYNC.savePrac){
+      window.PAES_SYNC.savePrac(testId, stats);
+    }
   }
 
   function shuffle(arr){
@@ -82,8 +91,7 @@
     st.id = "paes-prac-css";
     st.textContent = [
       ".prac-top{background:var(--surface);border:2px solid var(--ink);border-radius:6px;padding:16px;box-shadow:4px 4px 0 var(--ink);margin-bottom:20px}",
-      ".prac-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:10px}",
-      "@media(max-width:680px){.prac-grid{grid-template-columns:1fr}}",
+      ".prac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}",
       ".prac-exp{margin-top:10px;padding:10px 12px;border-radius:4px;background:var(--bg);border-left:4px solid var(--estudio);font-size:.92rem}",
       ".prac-exp.bad{border-left-color:#c0392b}",
       ".prac-badge{display:inline-block;font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid var(--line);margin-right:6px;color:var(--mute)}",
@@ -91,20 +99,62 @@
       ".prac-timer-bar{position:sticky;top:8px;z-index:20;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;background:var(--surface);border:2px solid var(--ink);border-radius:6px;padding:10px 14px;box-shadow:3px 3px 0 var(--ink);margin-bottom:16px}",
       ".prac-clock{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.2rem;font-weight:800;padding:3px 10px;border-radius:4px;background:var(--bg);border:1px solid var(--line)}",
       ".prac-clock.warn{background:#fdecea;color:#b02a1e;border-color:#c0392b}",
-      ".prac-eje-list{margin:10px 0 0;padding-left:18px;font-size:.92rem}"
+      ".prac-eje-list{margin:10px 0 0;padding-left:18px;font-size:.92rem}",
+      ".prac-ejes{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 14px;margin:12px 0 4px}",
+      ".prac-eje-item{font-size:.82rem;display:flex;flex-direction:column;justify-content:space-between}",
+      ".prac-eje-head{display:flex;justify-content:space-between;gap:6px;margin-bottom:3px}",
+      ".q .txt{font-family:Georgia,\"Times New Roman\",serif;background:var(--bg);border-left:4px solid var(--ink);padding:10px 12px;margin:0 0 14px;line-height:1.6}"
     ].join("");
     document.head.appendChild(st);
+  }
+
+  function shuffleByPassage(list){
+    var groups = [];
+    var current = null;
+    list.forEach(function(q){
+      var key = q.txt || ("__single_" + groups.length);
+      if(!current || current.key !== key){
+        current = { key: key, items: [] };
+        groups.push(current);
+      }
+      current.items.push(q);
+    });
+    var mixed = shuffle(groups);
+    var out = [];
+    mixed.forEach(function(g){
+      g.items.forEach(function(q){ out.push(q); });
+    });
+    return out;
   }
 
   function renderHome(){
     var box = document.getElementById("v-prac");
     if(!box) return;
+    var wrongCount = B.preguntas.filter(function(q, idx){ return stats.wrong && stats.wrong[idx]; }).length;
     var ejesOpts = '<option value="ALL">Todos los ejes ('+B.preguntas.length+' preguntas)</option>';
+    if(wrongCount > 0){
+      ejesOpts += '<option value="WRONG">Solo mis errores anteriores ('+wrongCount+')</option>';
+    }
     Object.keys(B.ejes).forEach(function(k){
       var cnt = B.preguntas.filter(function(q){ return q.eje === k; }).length;
       ejesOpts += '<option value="'+esc(k)+'">'+esc(B.ejes[k])+' ('+cnt+')</option>';
     });
     var pct = stats.total ? Math.round(stats.ok*100/stats.total) : 0;
+
+    var ejeBars = "";
+    if(stats.total){
+      var items = Object.keys(B.ejes).filter(function(k){
+        return stats.ejes && stats.ejes[k] && stats.ejes[k].n > 0;
+      }).map(function(k){
+        var st = stats.ejes[k];
+        var ep = Math.round(st.ok * 100 / st.n);
+        return '<div class="prac-eje-item">'+
+          '<div class="prac-eje-head"><span>'+esc(B.ejes[k])+'</span><span class="small">'+st.ok+'/'+st.n+' ('+ep+'%)</span></div>'+
+          '<div class="bar" style="height:6px;margin:0"><i style="width:'+ep+'%"></i></div>'+
+        '</div>';
+      }).join("");
+      if(items) ejeBars = '<div class="prac-ejes">'+items+'</div>';
+    }
 
     box.innerHTML =
       '<h2>Banco de práctica y ensayo</h2>'+
@@ -115,6 +165,7 @@
           '<span class="small">'+stats.ok+' correctas de '+stats.total+' respondidas ('+pct+'%)</span>'+
         '</div>'+
         '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+        ejeBars+
         '<div class="prac-grid">'+
           '<div><label for="prac-eje">Eje temático</label><select id="prac-eje">'+ejesOpts+'</select></div>'+
           '<div><label for="prac-cant">Cantidad</label><select id="prac-cant"><option value="5">5 preguntas (rápida)</option><option value="10" selected>10 preguntas (mini-ensayo)</option><option value="20">20 preguntas (ensayo medio)</option><option value="ALL">Todas las del eje</option></select></div>'+
@@ -132,8 +183,15 @@
       var eje = document.getElementById("prac-eje").value;
       var cant = document.getElementById("prac-cant").value;
       var modo = document.getElementById("prac-modo").value;
-      var pool = eje === "ALL" ? B.preguntas.slice() : B.preguntas.filter(function(q){ return q.eje === eje; });
-      if(eje !== "CL" && !B.mantenerOrden){
+      var pool = eje === "ALL"
+        ? B.preguntas.slice()
+        : (eje === "WRONG"
+          ? B.preguntas.filter(function(q, idx){ return stats.wrong && stats.wrong[idx]; })
+          : B.preguntas.filter(function(q){ return q.eje === eje; }));
+      if(!pool.length) return;
+      if(B.mantenerOrden){
+        pool = shuffleByPassage(pool);
+      } else {
         pool = shuffle(pool);
       }
       if(cant !== "ALL"){
@@ -161,7 +219,8 @@
     var rst = document.getElementById("prac-reset");
     if(rst){
       rst.onclick = function(){
-        stats = { total:0, ok:0, ejes:{} };
+        if(!confirm("¿Seguro que deseas reiniciar tu historial de práctica en este dispositivo?")) return;
+        stats = { total:0, ok:0, ejes:{}, wrong:{} };
         saveStats();
         renderHome();
       };
@@ -189,25 +248,39 @@
 
   function gradeSession(autoSubmit){
     if(!sesion || sesion.checked) return;
-    if(!autoSubmit && sesion.modo === "libre"){
-      var missing = sesion.list.length - Object.keys(sesion.answers).length;
-      if(missing > 0){
+    var missing = sesion.list.length - Object.keys(sesion.answers).length;
+    if(!autoSubmit && missing > 0){
+      if(sesion.modo === "libre"){
         var msg = document.getElementById("prac-msg");
         if(msg) msg.textContent = "Te faltan " + missing + " preguntas por responder.";
+        for(var i = 0; i < sesion.list.length; i++){
+          if(sesion.answers[i] === undefined){
+            var qEl = document.getElementById("pq-" + i);
+            if(qEl) qEl.scrollIntoView({ behavior:"smooth", block:"center" });
+            break;
+          }
+        }
         return;
+      } else {
+        if(!confirm("Te faltan " + missing + " preguntas por responder. ¿Deseas entregar el ensayo de todas formas?")) return;
       }
     }
     stopTimer();
     sesion.checked = true;
     sesion.elapsedSec = Math.round((Date.now() - sesion.startedAt) / 1000);
 
+    if(!stats.wrong) stats.wrong = {};
     sesion.list.forEach(function(q, i){
       stats.total++;
       if(!stats.ejes[q.eje]) stats.ejes[q.eje] = { ok:0, n:0 };
       stats.ejes[q.eje].n++;
+      var qIdx = B.preguntas.indexOf(q);
       if(sesion.answers[i] === q.c){
         stats.ok++;
         stats.ejes[q.eje].ok++;
+        if(qIdx > -1) delete stats.wrong[qIdx];
+      } else {
+        if(qIdx > -1) stats.wrong[qIdx] = 1;
       }
     });
     saveStats();
@@ -331,6 +404,17 @@
     if(!ensureUI()) return;
     injectCSS();
     renderHome();
+    if(location.hash === "#prac" && typeof window.show === "function"){
+      window.show("prac");
+    }
+    if(window.PAES_SYNC && window.PAES_SYNC.onLoadPrac){
+      window.PAES_SYNC.onLoadPrac(function(cloudPrac){
+        if(!cloudPrac) return;
+        stats = cloudPrac;
+        try{ localStorage.setItem(PRAC_KEY, JSON.stringify(stats)); }catch(e){}
+        if(!sesion || sesion.checked) renderHome();
+      });
+    }
   }
 
   if(document.readyState === "loading"){
